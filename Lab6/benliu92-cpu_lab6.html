@@ -47,7 +47,7 @@
 <body>
   <aside id="sidebar">
     <h1>Smart Dashboard</h1>
-    <p>Washington county population, 2000–2020</p>
+    <p>Washington County Population Change, 2000–2020</p>
     <p class="muted">Hover to preview. Click a county to pin it. Click empty map space or outside the map to unpin it.</p>
     <div id="county-filter">
       <label for="county-search">Find a county</label>
@@ -65,11 +65,11 @@
     <div id="county-chart"></div>
     <p id="chart-note">The linked D3 graph will be connected in Step 4.</p>
     <p id="status" role="status">Loading map and WAcounties.geojson…</p>
-    <p class="muted">Map colors show total population in 2020, not population density. The data are historical; this dashboard is not a live monitoring feed.</p>
+    <p class="muted">Map colors represent the percentage change in county population between 2000 and 2020. The data are historical; this dashboard is not a live monitoring feed.</p>
   </aside>
-  <main id="map-panel" aria-label="Washington county population map">
+  <main id="map-panel" aria-label="Washington county population percentage change map">
     <div id="map"></div>
-    <div id="legend"><h2>Population in 2020</h2></div>
+    <div id="legend"><h2>Population Change, 2000 - 2020</h2></div>
   </main>
   <script>
     mapboxgl.accessToken = 'pk.eyJ1IjoiYmVubGl1OTIiLCJhIjoiY211d3ptZzA1MDJoMDM0b2xvdDQwb2plZyJ9.7vN74C3GF6W7YOVJLNmNlw';
@@ -88,15 +88,29 @@
         // 1. Data and the supplied choropleth: already working in the Starter.
         const data = await d3.json('./WAcounties.geojson');
         const counties = data.features;
+        // Calculate population percentage change
+        counties.forEach(feature => {
+            const pop2000 = Number(feature.properties.POP2000);
+            const pop2020 = Number(feature.properties.POP2020);
+
+            feature.properties.POP_CHANGE_PCT =
+                ((pop2020 - pop2000) / pop2000) * 100;
+        });
+
         const classes = [
-          {min: 0, color: '#edf8fb', label: 'Under 25,000'},
-          {min: 25000, color: '#b3cde3', label: '25,000–99,999'},
-          {min: 100000, color: '#8c96c6', label: '100,000–499,999'},
-          {min: 500000, color: '#8856a7', label: '500,000–999,999'},
-          {min: 1000000, color: '#810f7c', label: '1,000,000 or more'}
+          {min: -100, color: '#edf8fb', label: 'Decrease (< 0%)'},
+          {min: 0, color: '#b3cde3', label: 'Increase (0% - 10%)'},
+          {min: 10, color: '#8c96c6', label: 'Increase (10% - 25%)'},
+          {min: 25, color: '#8856a7', label: 'Increase (25% - 50%)'},
+          {min: 50, color: '#810f7c', label: 'Increase (50% or more)'}
         ];
-        const fillColor = ['step', ['get', 'POP2020'], classes[0].color];
-        classes.slice(1).forEach(group => fillColor.push(group.min, group.color));
+        const colorSteps = ['step',['get', 'POP_CHANGE_PCT'],classes[0].color];
+
+        classes.slice(1).forEach(group =>
+          colorSteps.push(group.min, group.color)
+      );
+        const fillColor = ['case', ['==', ['get', 'POP_CHANGE_PCT'], null], '#d1d5db', colorSteps
+      ];
         map.addSource('population', {type: 'geojson', data: data});
         map.addLayer({id: 'county-fill', type: 'fill', source: 'population',
           paint: {'fill-color': fillColor, 'fill-opacity': 0.85}});
@@ -109,6 +123,7 @@
           .data(classes).join('div').attr('class', 'legend-row');
         rows.append('span').attr('class', 'swatch').style('background-color', d => d.color);
         rows.append('span').text(d => d.label);
+        
 
         // 2. Shared input: a filter result, a temporary preview, or a pinned county.
         let matchingCounties = counties;
@@ -189,6 +204,62 @@
         });
 
         // END STEP 2
+
+        // HOVER POPUP BEGIN:
+        // Create one reusable popup
+        const countyPopup = new mapboxgl.Popup({
+            closeButton: false,
+            closeOnClick: false,
+            offset: 15
+        });
+        let popupCountyId = null;
+        // Show popup when hovering over a county
+        map.on('mousemove', 'county-fill', function(event) {
+            const id = event.features[0].properties.OBJECTID;
+            const county = matchingCounties.find(feature =>
+                feature.properties.OBJECTID === id
+            );
+            if (!county) {
+                countyPopup.remove();
+                popupCountyId = null;
+                return;
+            }
+            const properties = county.properties;
+            // Only update popup content when entering a different county
+            if (popupCountyId !== id) {
+                const pop2000 = Number(properties.POP2000);
+                const pop2020 = Number(properties.POP2020);
+                const change = Number(properties.POP_CHANGE_PCT);
+                countyPopup.setHTML(`
+                    <div style="font-family:Arial; font-size:13px; line-height:1.6;">
+                        <strong style="font-size:16px;">
+                            ${properties.NAMELSAD10}
+                        </strong>
+                        <br>
+                        Population (2000):
+                        ${d3.format(',')(pop2000)}
+                        <br>
+                        Population (2020):
+                        ${d3.format(',')(pop2020)}
+                        <br>
+                        <strong>
+                            Population Change:
+                            ${Number.isFinite(change) ? d3.format('+.1f')(change) + '%' : 'N/A'}
+                        </strong>
+                    </div>
+                `);
+                popupCountyId = id;
+            }
+            countyPopup
+                .setLngLat(event.lngLat)
+                .addTo(map);
+        });
+        // Remove popup when cursor leaves the county layer
+        map.on('mouseleave', 'county-fill', function() {
+            countyPopup.remove();
+            popupCountyId = null;
+        });
+        // END FOR POPUP HOVER
 
         // BEGIN STEP 3: SEARCH FILTER
         // Paste the Step 3 JavaScript block here.
