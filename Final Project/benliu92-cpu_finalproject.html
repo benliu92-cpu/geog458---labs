@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seattle Traffic Collision Hotspots</title>
+
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet">
+
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js"></script>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <aside id="sidebar">
+        <h1>Seattle Traffic Collision Hotspots</h1>
+
+        <p>Data from 2021–2025.</p>
+
+
+        <h2>Filter Collisions</h2>
+
+        <label for="year-filter">Year</label>
+        <select id="year-filter">
+            <option value="All">All Years</option>
+            <option value="2021">2021</option>
+            <option value="2022">2022</option>
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+        </select>
+
+        <label for="severity-filter">Collision Severity</label>
+        <select id="severity-filter">
+            <option value="All">All Severities</option>
+            <option value="Property Damage">Property Damage</option>
+            <option value="Injury">Injury</option>
+            <option value="Serious Injury">Serious Injury</option>
+            <option value="Fatal">Fatal</option>
+            <option value="Unknown">Unknown</option>
+        </select>
+
+        <button id="reset-filter">Reset Filters</button>
+
+
+        <h2>Total Collision Records</h2>
+        <div id="collision-count">Loading...</div>
+
+        <h2>Collision Trend</h2>
+        <div id="collision-chart"></div>
+
+        <h2>Top 10 Collision Hotspots</h2>
+
+        <p class="chart-note">
+            Select a location to explore it on the map.
+        </p>
+
+        <div id="hotspot-chart"></div>
+
+        <p>Data Source: Seattle Department of Transportation</p>
+        <p>Authors: Ben Liu</p>
+    </aside>
+
+    
+    
+    <main id="map-panel">
+
+        <div id="main-map-view">
+
+            <div id="map"></div>
+
+            
+<div id="legend">
+
+    <div id="density-legend">
+        <strong>Collision Density</strong>
+
+        <div class="legend-gradient"></div>
+
+        <div class="legend-labels">
+            <span>Low</span>
+            <span>High</span>
+        </div>
+
+        <small>Zoom in to view individual collisions.</small>
+    </div>
+
+            <div id="severity-legend" style="display: none;">
+
+                <strong>Collision Severity</strong>
+
+                <div class="severity-row">
+                    <span style="background:#facc15"></span>
+                    Property Damage
+                </div>
+
+                <div class="severity-row">
+                    <span style="background:#f97316"></span>
+                    Injury
+                </div>
+
+                <div class="severity-row">
+                    <span style="background:#dc2626"></span>
+                    Serious Injury
+                </div>
+
+                <div class="severity-row">
+                    <span style="background:#7f1d1d"></span>
+                    Fatal
+                </div>
+
+                <div class="severity-row">
+                    <span style="background:#9ca3af"></span>
+                    Unknown
+                </div>
+
+            </div>
+
+        </div>
+
+
+        </div>
+
+        <div id="supplementary-maps">
+
+            <section class="mini-panel">
+                <div class="mini-header">
+                    <span class="pedestrian-dot"></span>
+                    Pedestrian Collisions
+                    <span id="pedestrian-count"></span>
+                </div>
+
+                <div id="pedestrian-map" class="mini-map"></div>
+            </section>
+
+            <section class="mini-panel">
+                <div class="mini-header">
+                    <span class="cyclist-dot"></span>
+                    Cyclist Collisions
+                    <span id="cyclist-count"></span>
+                </div>
+
+                <div id="cyclist-map" class="mini-map"></div>
+            </section>
+
+        </div>
+
+    </main>
+
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>

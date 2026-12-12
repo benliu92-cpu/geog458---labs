@@ -1,0 +1,238 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    font-family: Arial, sans-serif;
+}
+
+#sidebar {
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px;
+    background: #26313d;
+    color: white;
+}
+
+h1 {
+    font-size: 26px;
+}
+
+h2 {
+    font-size: 18px;
+}
+
+#collision-count {
+    font-size: 38px;
+    color: #ffb547;
+}
+
+#map-panel {
+    position: relative;
+    height: 100vh;
+}
+
+#map {
+    position: absolute;
+    inset: 0;
+}
+
+
+#legend {
+    position: absolute;
+    bottom: 40px;
+    right: 15px;
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px #0002;
+    font-size: 13px;
+    width: 210px;
+}
+
+.legend-gradient {
+    height: 15px;
+    margin-top: 10px;
+    background: linear-gradient(
+        to right,
+        #ffeda0,
+        #feb24c,
+        #fc4e2a,
+        #e31a1c,
+        #800026
+    );
+}
+
+.legend-labels {
+    display: flex;
+    justify-content: space-between;
+    margin: 5px 0 10px;
+}
+
+#legend small {
+    color: #666;
+}
+
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-size: 14px;
+    color: #c5d0dc;
+}
+
+select, button {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #91a7ba;
+    border-radius: 5px;
+    background: #33485b;
+    color: white;
+    font-size: 14px;
+}
+
+button {
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #526d84;
+}
+
+#collision-chart svg {
+    width: 100%;
+    height: auto;
+}
+
+#collision-chart text {
+    fill: #dce4ed;
+    font-size: 11px;
+}
+
+#collision-chart .domain,
+#collision-chart .tick line {
+    stroke: #8595a5;
+}
+
+
+.chart-note {
+    font-size: 12px;
+    color: #c5d0dc;
+}
+
+.hotspot-row {
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+
+.hotspot-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.hotspot-track {
+    height: 12px;
+    background: #33485b;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.hotspot-bar {
+    height: 100%;
+    background: #ffb547;
+    border-radius: 3px;
+    transition: background 0.2s;
+}
+
+.hotspot-row:hover .hotspot-bar,
+.hotspot-row:focus-visible .hotspot-bar {
+    background: #f97316;
+}
+
+
+#map-panel {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 250px;
+    background: #26313d;
+    min-width: 0;
+}
+
+#main-map-view {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+}
+
+#supplementary-maps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px;
+    min-height: 0;
+}
+
+.mini-panel {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 5px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.mini-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #26313d;
+}
+
+.mini-map {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+}
+
+#pedestrian-count,
+#cyclist-count {
+    margin-left: auto;
+}
+
+.pedestrian-dot,
+.cyclist-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.pedestrian-dot {
+    background: #dc2626;
+}
+
+.cyclist-dot {
+    background: #0284c7;
+}
+
+.severity-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.severity-row span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
